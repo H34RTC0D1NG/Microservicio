@@ -11,7 +11,7 @@ import java.util.*;
 @Service
 public class UsuarioServicio {
 
-    private static final List <String> ROLES = List.of("Admin", "Cliente");
+    private static final List <String> ROLES = List.of("Admin", "Cliente", "Cobrador", "Auditor");
 
     private final UsuarioRepositorio Repositorio;
     private final BCryptPasswordEncoder Encriptador = new BCryptPasswordEncoder();
@@ -94,6 +94,18 @@ public class UsuarioServicio {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tu Cuenta Esta Desactivada");
         }
         return U;
+    }
+
+    // Recuperacion de PIN: verifica RUT y correo registrados antes de cambiar el PIN.
+    public void RecuperarPin(String Rut, String Correo, String PinNuevo) {
+        Usuario U = Repositorio.BuscarPorRut(NormalizarRut(Rut))
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No Existe Una Cuenta Con Ese RUT"));
+        if (Correo == null || !U.getCorreo().equalsIgnoreCase(Correo.trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El Correo No Coincide Con Esa Cuenta");
+        }
+        ValidarPin(PinNuevo);
+        U.setPin_Hash(Encriptador.encode(PinNuevo));
+        Repositorio.save(U);
     }
 
     public Usuario Actualizar(Long ID, String Nombre, String Correo, String Comuna, String Telefono, String Pin) {

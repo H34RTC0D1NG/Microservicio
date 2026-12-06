@@ -23,6 +23,8 @@ public class UsuarioControlador {
         @NotBlank String Rut, @NotBlank String Nombre, @NotBlank @Email String Correo,
         @NotBlank String Comuna, String Telefono, @NotBlank String Pin, @NotBlank String Rol) {}
 
+    public record RecuperarRequest(@NotBlank String Rut, @NotBlank @Email String Correo, @NotBlank String PinNuevo) {}
+
     public record ActualizarRequest(
         @NotBlank String Nombre, @NotBlank @Email String Correo,
         @NotBlank String Comuna, String Telefono, String Pin) {}
@@ -54,6 +56,12 @@ public class UsuarioControlador {
     @PostMapping("/Login")
     public UsuarioRespuesta Login(@Valid @RequestBody LoginRequest LR) {
         return UsuarioRespuesta.De(Servicio.Login(LR.Rut(), LR.Pin()));
+    }
+
+    @PostMapping("/RecuperarPin")
+    public ResponseEntity <Void> RecuperarPin(@Valid @RequestBody RecuperarRequest RR) {
+        Servicio.RecuperarPin(RR.Rut(), RR.Correo(), RR.PinNuevo());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/Listar")
